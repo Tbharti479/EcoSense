@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { googleAI } from '@genkit-ai/google-genai';
 
 const SuggestEnergySavingInputSchema = z.object({
   electricityUsage: z.number().describe('Electricity usage in kWh.'),
@@ -41,6 +42,7 @@ const prompt = ai.definePrompt({
   name: 'suggestEnergySavingPrompt',
   input: {schema: SuggestEnergySavingInputSchema},
   output: {schema: SuggestEnergySavingOutputSchema},
+  model: googleAI.model('gemini-2.5-flash'),
   prompt: `You are an AI assistant specializing in providing personalized energy-saving suggestions.
 
   Based on the user's energy consumption data, provide actionable recommendations to reduce their non-renewable energy usage.
