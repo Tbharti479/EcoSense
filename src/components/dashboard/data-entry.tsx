@@ -15,9 +15,10 @@ import AddEnergyForm from './add-energy-form';
 
 type DataEntryProps = {
   onDataAdded: () => void;
+  userId: string;
 };
 
-export default function DataEntry({ onDataAdded }: DataEntryProps) {
+export default function DataEntry({ onDataAdded, userId }: DataEntryProps) {
   const [isOpen, setIsOpen] = React.useState(false);
 
   const handleDataAdded = () => {
@@ -40,7 +41,7 @@ export default function DataEntry({ onDataAdded }: DataEntryProps) {
             Enter the details of your energy usage. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
-        <AddEnergyForm onFormSubmit={handleDataAdded} />
+        <AddEnergyForm onFormSubmit={handleDataAdded} userId={userId} />
       </DialogContent>
     </Dialog>
   );

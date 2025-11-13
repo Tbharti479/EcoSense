@@ -28,9 +28,10 @@ const formSchema = z.object({
 
 type AddEnergyFormProps = {
   onFormSubmit: () => void;
+  userId: string;
 };
 
-export default function AddEnergyForm({ onFormSubmit }: AddEnergyFormProps) {
+export default function AddEnergyForm({ onFormSubmit, userId }: AddEnergyFormProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
@@ -47,7 +48,7 @@ export default function AddEnergyForm({ onFormSubmit }: AddEnergyFormProps) {
     setIsSubmitting(true);
     try {
       await addDoc(collection(db, 'energy_data'), {
-        userId: 'anonymous', // Or some other placeholder
+        userId: userId,
         type: values.type,
         amount: values.amount,
         date: Timestamp.fromDate(values.date),
