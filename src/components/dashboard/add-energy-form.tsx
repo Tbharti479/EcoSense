@@ -44,25 +44,25 @@ export default function AddEnergyForm({ onFormSubmit, userId }: AddEnergyFormPro
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    try {
-      await addDoc(collection(db, 'energy_data'), {
+    addDoc(collection(db, 'energy_data'), {
         userId: userId,
         type: values.type,
         amount: values.amount,
         date: Timestamp.fromDate(values.date),
         isRenewable: values.isRenewable,
-      });
-      toast({ title: 'Success!', description: 'Energy data has been logged.' });
-      form.reset();
-      onFormSubmit();
-    } catch (error) {
-      console.error('Error adding document: ', error);
-      toast({ title: 'Error', description: 'Could not save data. Please try again.', variant: 'destructive' });
-    } finally {
-      setIsSubmitting(false);
-    }
+    }).then(() => {
+        toast({ title: 'Success!', description: 'Energy data has been logged.' });
+    }).catch((error) => {
+        console.error('Error adding document: ', error);
+        toast({ title: 'Error', description: 'Could not save data. Please try again.', variant: 'destructive' });
+    }).finally(() => {
+        setIsSubmitting(false);
+    });
+
+    form.reset();
+    onFormSubmit();
   }
 
   return (
