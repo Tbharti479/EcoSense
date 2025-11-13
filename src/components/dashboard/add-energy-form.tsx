@@ -5,8 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { addDoc, collection, Timestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -32,7 +31,6 @@ type AddEnergyFormProps = {
 };
 
 export default function AddEnergyForm({ onFormSubmit }: AddEnergyFormProps) {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
@@ -46,14 +44,10 @@ export default function AddEnergyForm({ onFormSubmit }: AddEnergyFormProps) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
-      toast({ title: 'Error', description: 'You must be logged in to add data.', variant: 'destructive' });
-      return;
-    }
     setIsSubmitting(true);
     try {
       await addDoc(collection(db, 'energy_data'), {
-        userId: user.uid,
+        userId: 'anonymous', // Or some other placeholder
         type: values.type,
         amount: values.amount,
         date: Timestamp.fromDate(values.date),

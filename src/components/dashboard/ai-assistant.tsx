@@ -9,14 +9,12 @@ import { Sparkles, Terminal } from 'lucide-react';
 import type { EnergyData } from '@/lib/types';
 import { getAiSuggestions } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/use-auth';
 
 type AiAssistantProps = {
   data: EnergyData[];
 };
 
 export default function AiAssistant({ data }: AiAssistantProps) {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = React.useState(false);
   const [suggestion, setSuggestion] = React.useState<string | null>(null);

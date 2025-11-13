@@ -1,10 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { collection, onSnapshot, query } from 'firebase/firestore';
+import { db } from '@/lib/db';
 import type { EnergyData } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/card';
@@ -16,48 +14,32 @@ import DataEntry from '@/components/dashboard/data-entry';
 import ExportData from '@/components/dashboard/export-data';
 
 export default function DashboardPage() {
-  const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
   const [energyData, setEnergyData] = React.useState<EnergyData[]>([]);
   const [loadingData, setLoadingData] = React.useState(true);
 
   React.useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        router.push('/login');
-      } else {
-        setLoadingData(true);
-        const q = query(collection(db, 'energy_data'), where('userId', '==', user.uid));
-        const unsubscribe = onSnapshot(q, (querySnapshot) => {
-          const data: EnergyData[] = [];
-          querySnapshot.forEach((doc) => {
-            const docData = doc.data();
-            data.push({
-              id: doc.id,
-              ...docData,
-              date: docData.date.toDate(),
-            } as EnergyData);
-          });
-          setEnergyData(data.sort((a, b) => b.date.getTime() - a.date.getTime()));
-          setLoadingData(false);
-        });
+    setLoadingData(true);
+    const q = query(collection(db, 'energy_data'));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const data: EnergyData[] = [];
+      querySnapshot.forEach((doc) => {
+        const docData = doc.data();
+        data.push({
+          id: doc.id,
+          ...docData,
+          date: docData.date.toDate(),
+        } as EnergyData);
+      });
+      setEnergyData(data.sort((a, b) => b.date.getTime() - a.date.getTime()));
+      setLoadingData(false);
+    });
 
-        return () => unsubscribe();
-      }
-    }
-  }, [user, authLoading, router]);
+    return () => unsubscribe();
+  }, []);
 
   const refetchData = () => {
     // onSnapshot already handles refetching, but this can be used for manual trigger if needed
   };
-
-  if (authLoading || (!user && !authLoading)) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-background">
-        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
